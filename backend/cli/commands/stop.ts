@@ -5,7 +5,7 @@ import { stopDaemonService } from "../../os/service";
  * Stops the running daemon service.
  * This disables task execution and background scheduling.
  */
-export function stopCommand() {
+export async function stopCommand() {
   // Stop the background daemon process
-  stopDaemonService();
+  await stopDaemonService();
 }

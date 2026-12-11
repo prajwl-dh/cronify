@@ -1,7 +1,8 @@
 import type { Task } from "../../types/taskType";
+import { errorLine, successLine } from "../../utils/terminal";
 import { apiFetch } from "../lib/api";
 import { getApiUrl } from "../lib/config";
-import { requireFlag, requireNumber } from "../lib/errors";
+import { fail, requireFlag, requireNumber } from "../lib/errors";
 import { printTask } from "../lib/render";
 
 type EditValues = {
@@ -20,7 +21,7 @@ type EditValues = {
  */
 export async function editCommand(values: EditValues) {
   requireFlag(values.id, "Missing --id");
-  const id = requireNumber(values.id, "Id must be a number");
+  const id = requireNumber(values.id, "--id must be a number");
 
   const payload: Record<string, unknown> = { id };
   const command = values.cmd || values.command;
@@ -30,28 +31,25 @@ export async function editCommand(values: EditValues) {
   if (values.schedule) payload.schedule = values.schedule;
 
   if (values.timeout !== undefined) {
-    const timeoutMs = Math.max(0, Number(values.timeout)) * 1000;
-    if (!Number.isFinite(timeoutMs)) {
-      console.error("❌ --timeout must be a number of seconds");
-      process.exit(1);
+    const seconds = Number(values.timeout);
+    if (!Number.isFinite(seconds) || seconds < 0) {
+      fail("--timeout must be zero or a positive number of seconds");
     }
-    payload.timeoutMs = timeoutMs;
+    payload.timeoutMs = Math.round(seconds * 1000);
   }
 
   if (values.retries !== undefined) {
     const retries = Number(values.retries);
     if (!Number.isInteger(retries) || retries < 0 || retries > 10) {
-      console.error("❌ --retries must be a whole number between 0 and 10");
-      process.exit(1);
+      fail("--retries must be a whole number between 0 and 10");
     }
     payload.maxRetries = retries;
   }
 
   if (Object.keys(payload).length === 1) {
-    console.error(
+    fail(
       "Nothing to update. Provide at least one of --name, --cmd, --schedule, --timeout or --retries.",
     );
-    return;
   }
 
   try {
@@ -60,10 +58,12 @@ export async function editCommand(values: EditValues) {
       body: JSON.stringify(payload),
     });
 
-    console.info(`Task ${id} updated.\n`);
+    console.info(`${successLine(`Task ${id} updated.`)}\n`);
     if (res?.task) printTask(res.task as Task);
   } catch (err: any) {
-    console.error(`Failed to edit task ${id}: ${err.message || err}`);
+    console.error(
+      errorLine(`Failed to edit task ${id}: ${err.message || err}`),
+    );
     process.exitCode = 1;
   }
 }

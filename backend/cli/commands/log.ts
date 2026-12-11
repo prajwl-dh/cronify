@@ -1,4 +1,4 @@
-import { requireFlag } from "../lib/errors";
+import { requireFlag, requireNumber } from "../lib/errors";
 import { logsCommand } from "./logs";
 
 /**
@@ -7,5 +7,6 @@ import { logsCommand } from "./logs";
  */
 export async function logCommand(values: { id?: string }) {
   requireFlag(values.id, "Missing --id");
-  return logsCommand({ id: values.id });
+  const id = requireNumber(values.id, "--id must be a number");
+  return logsCommand({ id: String(id) });
 }

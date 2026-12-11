@@ -127,21 +127,26 @@ Creates a new scheduled task.
 ```bash
 cronify add --name "Backup" --cmd "tar -czf backup.tar.gz ./data" --schedule "0 2 * * *"
 
-cronify add --name "Run Once" --cmd "echo "Run Once"" --schedule "@once"
+cronify add --name "Run Once" --cmd "echo 'Run Once'" --schedule "@once"
 
-cronify add --name "Run Once At A Date" --cmd "echo "Run once at a date"" --schedule "2026-05-20T15:30:00+05:30"
+cronify add --name "Run Once At A Date" --cmd "echo 'Run once at a date'" --schedule "2026-05-20T15:30:00+05:30"
 ```
 
 ## List Tasks
 
 Lists all scheduled tasks.
 
-| Command        | Description                                      |
-| -------------- | ------------------------------------------------ |
-| `cronify list` | Displays all tasks with status and next run time |
+| Argument   | Description                                          |
+| ---------- | ---------------------------------------------------- |
+| `--status` | Filter by `inactive`, `active`, `paused`, `obsolete` |
+| `--search` | Match task name or command                           |
+| `--limit`  | Show at most this many tasks                         |
+| `--json`   | Print the raw API response as JSON                   |
 
 ```bash
 cronify list
+cronify list --status paused
+cronify list --search backup --json
 ```
 
 ## Delete Task
@@ -160,12 +165,16 @@ cronify delete --id 1
 
 Displays execution logs for all tasks.
 
-| Command        | Description                  |
-| -------------- | ---------------------------- |
-| `cronify logs` | Shows full execution history |
+| Argument   | Description                    |
+| ---------- | ------------------------------ |
+| `--id`     | Only logs for one task         |
+| `--status` | Filter by `success` or `error` |
+| `--limit`  | Show at most this many entries |
+| `--json`   | Print the raw API response     |
 
 ```bash
 cronify logs
+cronify logs --status error --limit 10
 ```
 
 ## Logs (Single Task)
@@ -278,6 +287,7 @@ Shows installed Cronify version.
 
 ```bash
 cronify version
+cronify --version
 ```
 
 ## Start Daemon
@@ -328,8 +338,29 @@ cronify uninstall --confirm --full
 
 ## Help
 
-Displays all available Cronify commands and usage information.
+Displays all available Cronify commands, or detailed usage for one command.
 
 ```bash
 cronify help
+cronify help add
+cronify add --help
 ```
+
+## Shell Completion
+
+Prints a completion script for bash, zsh or fish. Completions cover every
+command and flag and are generated from the same catalog as `cronify help`.
+
+```bash
+# bash (~/.bashrc)
+eval "$(cronify completion bash)"
+
+# zsh (~/.zshrc)
+eval "$(cronify completion zsh)"
+
+# fish
+cronify completion fish > ~/.config/fish/completions/cronify.fish
+```
+
+Colour output is disabled automatically when piping, and can be controlled
+with the standard `NO_COLOR` and `FORCE_COLOR` environment variables.

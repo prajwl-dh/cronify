@@ -1,6 +1,7 @@
+import { color, successLine, warningLine } from "../../utils/terminal";
 import { apiFetch } from "../lib/api";
 import { getApiUrl } from "../lib/config";
-import { color } from "../lib/render";
+import { fail } from "../lib/errors";
 
 type Config = {
   port: number;
@@ -31,8 +32,7 @@ export async function configCommand(values: ConfigValues = {}) {
   if (values.port !== undefined) {
     const port = Number(values.port);
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      console.error("❌ --port must be between 1 and 65535");
-      process.exit(1);
+      fail("--port must be a whole number between 1 and 65535");
     }
     patch.port = port;
   }
@@ -40,10 +40,7 @@ export async function configCommand(values: ConfigValues = {}) {
   if (values.timeout !== undefined) {
     const seconds = Number(values.timeout);
     if (!Number.isFinite(seconds) || seconds < 0) {
-      console.error(
-        "❌ --timeout must be zero or a positive number of seconds",
-      );
-      process.exit(1);
+      fail("--timeout must be zero or a positive number of seconds");
     }
     patch.defaultTimeoutMs = Math.round(seconds * 1000);
   }
@@ -51,8 +48,7 @@ export async function configCommand(values: ConfigValues = {}) {
   if (values.retention !== undefined) {
     const days = Number(values.retention);
     if (!Number.isInteger(days) || days < 0) {
-      console.error("❌ --retention must be zero or a positive number of days");
-      process.exit(1);
+      fail("--retention must be zero or a positive number of days");
     }
     patch.logRetentionDays = days;
   }
@@ -79,12 +75,12 @@ export async function configCommand(values: ConfigValues = {}) {
 
   if (hasPatch) {
     console.info("");
-    console.info(color.green("Settings saved."));
+    console.info(successLine("Settings saved."));
     if (data.purged) console.info(`  Removed ${data.purged} old log(s).`);
     if (data.restartRequired) {
       console.info(
-        color.yellow(
-          "  Restart the daemon to apply the new port: cronify change --port <port>",
+        warningLine(
+          `Restart the daemon to apply the new port: cronify change --port ${data.config.port}`,
         ),
       );
     }

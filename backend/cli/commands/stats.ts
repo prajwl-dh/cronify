@@ -1,7 +1,7 @@
+import { color } from "../../utils/terminal";
 import { apiFetch } from "../lib/api";
 import { getApiUrl } from "../lib/config";
 import {
-  color,
   formatDuration,
   formatRelative,
   formatTimestamp,
@@ -55,10 +55,18 @@ export async function statsCommand(values: { json?: boolean } = {}) {
     data.runs.successRate === null
       ? "—"
       : `${data.runs.successRate.toFixed(1)}%`;
+  const rateLabel =
+    data.runs.successRate === null
+      ? rate
+      : data.runs.successRate >= 90
+        ? color.green(rate)
+        : data.runs.successRate >= 70
+          ? color.yellow(rate)
+          : color.red(rate);
 
   console.info(color.bold("Cronify daemon"));
   console.info(
-    `  v${data.daemon.version} · http://127.0.0.1:${data.daemon.port} · up ${formatDuration(data.daemon.uptimeMs)}`,
+    `  v${data.daemon.version} · ${color.cyan(`http://127.0.0.1:${data.daemon.port}`)} · up ${formatDuration(data.daemon.uptimeMs)}`,
   );
 
   console.info("");
@@ -81,8 +89,10 @@ export async function statsCommand(values: { json?: boolean } = {}) {
           String(data.counts.paused),
           String(data.counts.completed),
           String(data.runs.total),
-          rate,
-          String(data.runs.failure),
+          rateLabel,
+          data.runs.failure > 0
+            ? color.red(String(data.runs.failure))
+            : String(data.runs.failure),
           formatDuration(data.runs.averageDurationMs),
         ],
       ],

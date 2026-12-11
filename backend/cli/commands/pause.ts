@@ -1,3 +1,4 @@
+import { successLine } from "../../utils/terminal";
 import { apiFetch } from "../lib/api";
 import { getApiUrl } from "../lib/config";
 import { requireFlag, requireNumber } from "../lib/errors";
@@ -8,11 +9,11 @@ import { requireFlag, requireNumber } from "../lib/errors";
  */
 export async function pauseCommand(values: { id?: string }) {
   requireFlag(values.id, "Missing --id");
-  const id = requireNumber(values.id, "Id must be a number");
+  const id = requireNumber(values.id, "--id must be a number");
 
   const res = await apiFetch(`${getApiUrl()}/api/tasks/${id}/pause`, {
     method: "POST",
   });
 
-  console.info(res.message || `Task ${id} paused.`);
+  console.info(successLine(res.message || `Task ${id} paused.`));
 }

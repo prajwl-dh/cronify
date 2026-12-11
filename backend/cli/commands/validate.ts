@@ -1,7 +1,8 @@
+import { color, errorLine, successLine } from "../../utils/terminal";
 import { apiFetch } from "../lib/api";
 import { getApiUrl } from "../lib/config";
 import { requireFlag } from "../lib/errors";
-import { color, formatTimestamp } from "../lib/render";
+import { formatTimestamp } from "../lib/render";
 
 type Validation = {
   valid: boolean;
@@ -24,14 +25,14 @@ export async function validateCommand(values: { schedule?: string }) {
   })) as Validation;
 
   if (!data.valid) {
-    console.error(`❌ ${data.error || "Invalid schedule"}`);
+    console.error(errorLine(data.error || "Invalid schedule"));
     process.exitCode = 1;
     return;
   }
 
-  console.info(color.green("Valid schedule"));
+  console.info(successLine("Valid schedule"));
   console.info(`  ${data.description}`);
-  console.info(`  kind: ${data.kind}`);
+  console.info(`  kind: ${color.dim(data.kind ?? "unknown")}`);
 
   if (data.nextRuns.length > 0) {
     console.info("");
